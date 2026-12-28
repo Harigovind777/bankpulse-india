@@ -1,0 +1,43 @@
+{
+  "name": "bankpulse-india",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent, real-time status monitor for major Indian banks and payment rails (UPI, IMPS, NEFT, RTGS, NetBanking, Mobile App).",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm run dev:worker\" \"npm run dev:web\"",
+    "dev:web": "vite",
+    "dev:worker": "wrangler dev --port 8787 --test-scheduled",
+    "build": "tsc -b && vite build",
+    "build:worker": "wrangler deploy --dry-run --outdir dist-worker",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:init:local": "wrangler d1 execute bankpulse-db --local --file=./schema.sql",
+    "db:seed:local": "node scripts/generate-seed.mjs && wrangler d1 execute bankpulse-db --local --file=./seed.sql",
+    "db:setup:local": "npm run db:init:local && npm run db:seed:local",
+    "db:init:remote": "wrangler d1 execute bankpulse-db --remote --file=./schema.sql",
+    "deploy:worker": "wrangler deploy",
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name=bankpulse-india"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "@tailwindcss/vite": "^4.1.6",
+    "@types/node": "^22.15.17",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.1.6",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3",
+    "wrangler": "^4.14.3"
+  }
+}

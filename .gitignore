@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-worker/
+.wrangler/
+.dev.vars
+seed.sql
+*.log
+*.tsbuildinfo
+.DS_Store

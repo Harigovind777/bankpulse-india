@@ -1,0 +1,22 @@
+name = "bankpulse-india-api"
+main = "worker/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Run automated health probes every 5 minutes
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+ENVIRONMENT = "development"
+# Override in production using: wrangler secret put IP_HASH_SALT
+IP_HASH_SALT = "dev-local-salt-change-in-production"
+CORS_ORIGIN = "*"
+
+# Create your D1 database with:
+#   npx wrangler d1 create bankpulse-db
+# Then replace database_id below with the generated UUID.
+[[d1_databases]]
+binding = "DB"
+database_name = "bankpulse-db"
+database_id = "00000000-0000-0000-0000-000000000000"
