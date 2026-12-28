@@ -32,9 +32,23 @@ describe('HTTP Probe & WAF Classifier', () => {
     expect(res504).toEqual({ ok: false, result: 'fail', errorType: 'http_5xx' });
   });
 
-  it('classifies fetch errors accurately', () => {
+  it('classifies fetch errors accurately including nested error.cause codes', () => {
     expect(classifyFetchError(new Error('anything'), true)).toBe('timeout');
     expect(classifyFetchError(new Error('getaddrinfo ENOTFOUND example.in'), false)).toBe('dns');
+    expect(
+      classifyFetchError(
+        Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }),
+        false
+      )
+    ).toBe('dns');
+    expect(
+      classifyFetchError(
+        Object.assign(new TypeError('fetch failed'), {
+          cause: { code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' },
+        }),
+        false
+      )
+    ).toBe('ssl');
     expect(classifyFetchError(new Error('TLS handshake certificate error'), false)).toBe('ssl');
     expect(classifyFetchError(new Error('socket hang up'), false)).toBe('network');
   });

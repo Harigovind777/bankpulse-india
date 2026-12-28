@@ -1,4 +1,9 @@
-import { BANK_BY_ID, MONITORED_BANKS, SERVICE_RAIL_META } from '../src/config/banks';
+import {
+  BANK_BY_ID,
+  MONITORED_BANKS,
+  SERVICE_RAIL_META,
+  type EodWindowIst,
+} from '../src/config/banks';
 import { BRAND_CONFIG } from '../src/config/brand';
 import type {
   BankDetailResponse,
@@ -53,6 +58,18 @@ export function mapIncidentRow(row: IncidentRow): IncidentRecord {
     resolvedAt: row.resolved_at,
     updates: parseIncidentUpdates(row.updates_json),
   };
+}
+
+function getEodAdvisory(window: EodWindowIst | undefined, now: Date): string | null {
+  if (!window) return null;
+  // Convert UTC timestamp to IST (UTC+05:30)
+  const istTotalMinutes = (now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440;
+  const { startMinuteIst, endMinuteIst } = window;
+  const inWindow =
+    startMinuteIst <= endMinuteIst
+      ? istTotalMinutes >= startMinuteIst && istTotalMinutes <= endMinuteIst
+      : istTotalMinutes >= startMinuteIst || istTotalMinutes <= endMinuteIst;
+  return inWindow ? window.label : null;
 }
 
 /**
@@ -552,6 +569,7 @@ export async function buildStatusOverview(db: D1Database): Promise<StatusOvervie
       uptime90dPct,
       lastCheckedAt: primaryRail?.lastCheckedAt ?? null,
       wafBlocked: evaluated.wafBlocked,
+      eodWindowAdvisory: getEodAdvisory(bank.typicalEodWindowIst, now),
       recentReports30m: bankReports30m,
       activeIncidentCount: bankActiveIncidents.length,
       services,

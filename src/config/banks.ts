@@ -11,6 +11,14 @@ export interface ServiceRailConfig {
   expectedStatus?: number[];
 }
 
+export interface EodWindowIst {
+  /** Start minute of day in IST (0-1439), e.g., 23:30 = 1410 */
+  startMinuteIst: number;
+  /** End minute of day in IST (0-1439), e.g., 00:30 = 30 (wraps past midnight) */
+  endMinuteIst: number;
+  label: string;
+}
+
 export interface BankConfig {
   bankId: string;
   name: string;
@@ -21,6 +29,8 @@ export interface BankConfig {
   probeMethod: 'GET' | 'HEAD';
   timeoutMs: number;
   expectedStatus: number[];
+  /** Optional informational advisory for typical overnight CBS/UPI End-of-Day reconciliation windows (IST) */
+  typicalEodWindowIst?: EodWindowIst;
   services: ServiceRailConfig[];
 }
 
@@ -117,7 +127,8 @@ const STANDARD_EXPECTED_STATUS = [200, 301, 302, 303, 307, 308];
 
 /**
  * Monitored Indian Banks configuration.
- * Only publicly accessible landing/login URLs are probed lightly every 5 minutes.
+ * Uses RBI-mandated `.bank.in` public landing/NetBanking URLs (verified live).
+ * Only publicly accessible pages are probed lightly every 5 minutes.
  */
 export const MONITORED_BANKS: BankConfig[] = [
   {
@@ -125,12 +136,17 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'State Bank of India (SBI)',
     shortCode: 'SBI',
     category: 'Public Sector',
-    probeUrl: 'https://retail.onlinesbi.sbi/retail/login.htm',
+    probeUrl: 'https://yonoretail.sbi.bank.in/registration/welcome',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
+    typicalEodWindowIst: {
+      startMinuteIst: 23 * 60 + 30,
+      endMinuteIst: 30,
+      label: 'Typical overnight CBS/UPI reconciliation window (23:30–00:30 IST); brief UPI balance/transfer failures are common.',
+    },
     services: createStandardRails(
-      'https://retail.onlinesbi.sbi/retail/login.htm',
+      'https://yonoretail.sbi.bank.in/registration/welcome',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -140,12 +156,17 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'HDFC Bank',
     shortCode: 'HDFC',
     category: 'Private Sector',
-    probeUrl: 'https://netbanking.hdfcbank.com/netbanking/',
+    probeUrl: 'https://now.hdfc.bank.in/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
+    typicalEodWindowIst: {
+      startMinuteIst: 0,
+      endMinuteIst: 30,
+      label: 'Typical overnight batch window (00:00–00:30 IST); occasional brief UPI or NetBanking delays may occur.',
+    },
     services: createStandardRails(
-      'https://netbanking.hdfcbank.com/netbanking/',
+      'https://now.hdfc.bank.in/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -155,12 +176,12 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'ICICI Bank',
     shortCode: 'ICICI',
     category: 'Private Sector',
-    probeUrl: 'https://infinity.icicibank.com/corp/LOGIN',
+    probeUrl: 'https://www.icici.bank.in/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
     services: createStandardRails(
-      'https://infinity.icicibank.com/corp/LOGIN',
+      'https://www.icici.bank.in/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -170,12 +191,12 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'Axis Bank',
     shortCode: 'AXIS',
     category: 'Private Sector',
-    probeUrl: 'https://omni.axisbank.co.in/axisretailbanking/',
+    probeUrl: 'https://omni.axis.bank.in/axisretailbanking/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
     services: createStandardRails(
-      'https://omni.axisbank.co.in/axisretailbanking/',
+      'https://omni.axis.bank.in/axisretailbanking/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -185,12 +206,12 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'Kotak Mahindra Bank',
     shortCode: 'KOTAK',
     category: 'Private Sector',
-    probeUrl: 'https://netbanking.kotak.com/knb2/',
+    probeUrl: 'https://netbanking.kotak.bank.in/knb2/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
     services: createStandardRails(
-      'https://netbanking.kotak.com/knb2/',
+      'https://netbanking.kotak.bank.in/knb2/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -200,12 +221,17 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'Punjab National Bank (PNB)',
     shortCode: 'PNB',
     category: 'Public Sector',
-    probeUrl: 'https://netpnb.com/',
+    probeUrl: 'https://pnb.bank.in/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
+    typicalEodWindowIst: {
+      startMinuteIst: 23 * 60 + 45,
+      endMinuteIst: 30,
+      label: 'Typical overnight CBS reconciliation window (23:45–00:30 IST); brief UPI/IMPS interruptions may occur.',
+    },
     services: createStandardRails(
-      'https://netpnb.com/',
+      'https://pnb.bank.in/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -215,12 +241,17 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'Bank of Baroda',
     shortCode: 'BOB',
     category: 'Public Sector',
-    probeUrl: 'https://www.bobibanking.com/',
+    probeUrl: 'https://bankofbaroda.bank.in/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
+    typicalEodWindowIst: {
+      startMinuteIst: 23 * 60 + 45,
+      endMinuteIst: 30,
+      label: 'Typical overnight CBS reconciliation window (23:45–00:30 IST); brief UPI/IMPS interruptions may occur.',
+    },
     services: createStandardRails(
-      'https://www.bobibanking.com/',
+      'https://bankofbaroda.bank.in/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -230,12 +261,17 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'Canara Bank',
     shortCode: 'CANARA',
     category: 'Public Sector',
-    probeUrl: 'https://online.canarabank.in/',
+    probeUrl: 'https://online.canarabank.bank.in/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
+    typicalEodWindowIst: {
+      startMinuteIst: 23 * 60 + 45,
+      endMinuteIst: 30,
+      label: 'Typical overnight CBS reconciliation window (23:45–00:30 IST); brief UPI/IMPS interruptions may occur.',
+    },
     services: createStandardRails(
-      'https://online.canarabank.in/',
+      'https://online.canarabank.bank.in/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -245,12 +281,17 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'Union Bank of India',
     shortCode: 'UBI',
     category: 'Public Sector',
-    probeUrl: 'https://www.unionbankonline.co.in/',
+    probeUrl: 'https://www.unionbankonline.bank.in/',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
+    typicalEodWindowIst: {
+      startMinuteIst: 23 * 60 + 45,
+      endMinuteIst: 30,
+      label: 'Typical overnight CBS reconciliation window (23:45–00:30 IST); brief UPI/IMPS interruptions may occur.',
+    },
     services: createStandardRails(
-      'https://www.unionbankonline.co.in/',
+      'https://www.unionbankonline.bank.in/',
       8000,
       STANDARD_EXPECTED_STATUS
     ),
@@ -260,12 +301,12 @@ export const MONITORED_BANKS: BankConfig[] = [
     name: 'IDFC FIRST Bank',
     shortCode: 'IDFC',
     category: 'Private Sector',
-    probeUrl: 'https://my.idfcfirstbank.com/login',
+    probeUrl: 'https://my.idfcfirst.bank.in/login',
     probeMethod: 'GET',
     timeoutMs: 8000,
     expectedStatus: STANDARD_EXPECTED_STATUS,
     services: createStandardRails(
-      'https://my.idfcfirstbank.com/login',
+      'https://my.idfcfirst.bank.in/login',
       8000,
       STANDARD_EXPECTED_STATUS
     ),

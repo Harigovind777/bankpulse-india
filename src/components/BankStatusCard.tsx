@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ChevronDown,
+  Clock,
   Flag,
   Globe,
   Loader2,
@@ -114,6 +115,15 @@ export function BankStatusCard({
                     WAF Protected
                   </span>
                 )}
+                {bank.eodWindowAdvisory && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 ring-1 ring-sky-600/20 dark:bg-sky-950/50 dark:text-sky-300 dark:ring-sky-500/30"
+                    title={bank.eodWindowAdvisory}
+                  >
+                    <Clock className="h-2.5 w-2.5" />
+                    Overnight EOD Window
+                  </span>
+                )}
               </div>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 {bank.statusReason}
@@ -176,14 +186,21 @@ export function BankStatusCard({
       {/* Expandable detail panel */}
       {isExpanded && (
         <div className="border-t border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/40">
+          {bank.eodWindowAdvisory && (
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-sky-200/80 bg-sky-50/80 px-3 py-2.5 text-xs text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200">
+              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+              <span>{bank.eodWindowAdvisory}</span>
+            </div>
+          )}
+
           {/* Individual service rails */}
           <div>
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Service Rails Breakdown
               </h4>
               <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                Experiencing an issue? Report directly on the affected rail
+                UPI, IMPS &amp; OTP switches are private (NPCI/CBS) and rely on community reports — report issues you see
               </span>
             </div>
 

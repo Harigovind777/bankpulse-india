@@ -108,16 +108,24 @@ export function classifyHttpResponse(
 }
 
 /**
- * Classify fetch exceptions into structured error types.
+ * Classify fetch exceptions (including nested error.cause codes) into structured error types.
  */
 export function classifyFetchError(error: unknown, timedOut: boolean): ProbeErrorType {
   if (timedOut) {
     return 'timeout';
   }
-  const message =
-    error instanceof Error
-      ? `${error.name} ${error.message}`.toLowerCase()
-      : String(error).toLowerCase();
+  const cause =
+    error && typeof error === 'object' && 'cause' in error
+      ? (error as { cause?: unknown }).cause
+      : undefined;
+  const causeCode =
+    cause && typeof cause === 'object' && 'code' in cause
+      ? String((cause as { code?: unknown }).code ?? '')
+      : '';
+  const causeMsg = cause instanceof Error ? `${cause.name} ${cause.message}` : String(cause ?? '');
+  const baseMsg =
+    error instanceof Error ? `${error.name} ${error.message}` : String(error);
+  const message = `${baseMsg} ${causeCode} ${causeMsg}`.toLowerCase();
 
   if (message.includes('abort') || message.includes('timeout')) {
     return 'timeout';
@@ -125,6 +133,7 @@ export function classifyFetchError(error: unknown, timedOut: boolean): ProbeErro
   if (
     message.includes('dns') ||
     message.includes('enotfound') ||
+    message.includes('eai_again') ||
     message.includes('getaddrinfo') ||
     message.includes('name not resolved')
   ) {
@@ -134,6 +143,7 @@ export function classifyFetchError(error: unknown, timedOut: boolean): ProbeErro
     message.includes('ssl') ||
     message.includes('tls') ||
     message.includes('cert') ||
+    message.includes('leaf_signature') ||
     message.includes('handshake')
   ) {
     return 'ssl';

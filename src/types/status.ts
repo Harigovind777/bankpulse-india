@@ -97,6 +97,7 @@ export interface BankStatusSummary {
   uptime90dPct: number | null;
   lastCheckedAt: string | null;
   wafBlocked: boolean;
+  eodWindowAdvisory: string | null;
   recentReports30m: number;
   activeIncidentCount: number;
   services: ServiceRailStatus[];
